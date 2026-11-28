@@ -15,11 +15,11 @@ const handler = NextAuth({
       async authorize(credentials) {
         await dbConnect();
 
-        const user = await User.findOne({ email: credentials.email });
-        if (!user) throw new Error("User not found");
-
-        const isValidPassword = await bcrypt.compare(credentials.password, user.password);
-        if (!isValidPassword) throw new Error("Invalid password");
+        const raw = String(credentials?.email || "").trim();
+        // Signup now stores lowercase; $in keeps older mixed-case accounts working.
+        const user = await User.findOne({ email: { $in: [raw, raw.toLowerCase()] } });
+        const ok = user && (await bcrypt.compare(String(credentials?.password || ""), user.password));
+        if (!ok) throw new Error("Invalid email or password");
 
         return { id: user._id, name: user.name, email: user.email };
       },
@@ -44,7 +44,7 @@ const handler = NextAuth({
       return session;
     },
   },
-  secret: "ankush@jwtnextauthsecret",
+  secret: process.env.NEXTAUTH_SECRET,
   pages: {
     signIn: "/login",
   },

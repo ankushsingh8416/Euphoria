@@ -14,11 +14,12 @@ export const CpanelProvider = ({ children }) => {
       setIsLoading(true);
       try {
         const res = await fetch("/api/payments");
-        const data = await res.json();
-        setPayments(data.payments);
+        if (!res.ok) return; // not logged in as admin, or Razorpay keys not configured
+        const { payments = [] } = await res.json();
+        setPayments(payments);
 
         // Calculate total sum of all payments
-        const total = data.payments.reduce(
+        const total = payments.reduce(
           (sum, payment) => sum + payment.amount,
           0
         );

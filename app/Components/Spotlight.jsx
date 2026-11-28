@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 const categories = [
-  { id: 1, name: "READY TO SHIP", imagePath: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741142366/spotlight1_zcnp3e.webp", route: "/women" },
-  { id: 2, name: "MODERN HEIRLOOMS", imagePath: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741142366/spotlight2_j5dzsd.webp", route: "/jewellery" },
-  { id: 3, name: "TIMELESS REDS", imagePath: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741142367/spotlight3_ewitdd.webp", route: "/wedding" },
-  { id: 4, name: "VEGAN ACCESSORIES", imagePath: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741142368/spotlight4_e2udgt.webp", route: "/accessories" },
+  { id: 1, name: "READY TO SHIP", imagePath: "https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format", route: "/women" },
+  { id: 2, name: "MODERN HEIRLOOMS", imagePath: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format", route: "/jewelry" },
+  { id: 3, name: "TIMELESS REDS", imagePath: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format", route: "/wedding" },
+  { id: 4, name: "VEGAN ACCESSORIES", imagePath: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format", route: "/accessories" },
 ];
 
 export default function Spotlight() {

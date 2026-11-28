@@ -17,8 +17,7 @@ export const OrderProvider = ({ children }) => {
       try {
         // Fetch all cart data
         const response = await axios.get("/api/cart");
-        setOrders(response.data.reverse());
-        console.log("Cart Data:", response.data);
+        setOrders(response.data); // API already returns newest first
 
         const userOrdersData = {}; // Object to store user-specific orders
         const productData = {}; // Object to store product details
@@ -63,7 +62,7 @@ export const OrderProvider = ({ children }) => {
         setProducts(productData); // Store productData in state
      
       } catch (error) {
-        console.error("Error fetching data:", error);
+        if (error.response?.status !== 401) console.error("Error fetching data:", error);
       } finally {
         setLoading(false);
       }

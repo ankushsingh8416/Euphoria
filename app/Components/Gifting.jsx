@@ -9,7 +9,7 @@ const Gifting = () => {
       {/* Image Section */}
       <div className="w-full md:w-1/2 px-4 mb-6 md:mb-0">
         <Image
-          src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741142485/gift_pqdgsv.png"
+          src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=800&h=800&fit=crop&crop=faces,entropy&q=80&auto=format"
           alt="Thoughtfully Crafted Gifts"
           width={500}
           height={500}

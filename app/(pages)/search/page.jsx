@@ -2,30 +2,24 @@
 import { FaSearch } from "react-icons/fa";
 import Link from "next/link";
 import { FaArrowLeftLong } from "react-icons/fa6";
-import {
-  InstantSearch,
-  SearchBox,
-  Hits,
-  useSearchBox,
-  useHits,
-} from "react-instantsearch";
-import { liteClient as algoliasearch } from "algoliasearch/lite";
 import { SlHeart } from "react-icons/sl";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext, useMemo } from "react";
 import Image from "next/image";
+import toast from "react-hot-toast";
+import { WishlistContext } from "@/app/context/WishlistContext";
 
-const searchClient = algoliasearch(
-  "G7NL75DG1D",
-  "5860c31f24fe6ecf2f3c1fa2c2349de3"
-);
+// "Kurta's" -> ["kurta"], "Mens" -> ["men"]: a word matches if a product word starts with it.
+const words = (text) =>
+  String(text || "").toLowerCase().replace(/'s/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+const stem = (w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
 
-// Mock function for addToCart, replace with actual function
-const addToCart = (product) => {
-  console.log(`Adding product ${product.title} to cart`);
-};
+function matches(product, query) {
+  const hay = words([product.title, product.category, product.page, product.brand, product.color].join(" "));
+  return words(query).every((q) => hay.some((h) => h.startsWith(stem(q))));
+}
 
 // Custom component to render each search result (Hit)
-const Hit = ({ hit }) => (
+const Hit = ({ hit, onWishlist }) => (
   <Link
     href={{
       pathname: `/productdetails/${hit.page}/${hit.title}`,
@@ -60,7 +54,7 @@ const Hit = ({ hit }) => (
           aria-label="Add to Wishlist"
           onClick={(e) => {
             e.preventDefault(); // Prevent navigation when clicking the button
-            addToCart(hit);
+            onWishlist(hit);
           }}
         >
           <SlHeart size={18} />
@@ -79,53 +73,34 @@ const Hit = ({ hit }) => (
   </Link>
 );
 
-// Custom component to handle search results, including "No Products Found"
-const CustomHits = () => {
-  const { hits } = useHits();
-
-  return (
-    <div>
-      {hits.length === 0 ? (
-        <div className="flex items-center justify-center mt-12 sm:mt-16 md:mt-24">
-          <Image
-            src="/images/no-product.png"
-            width={150}
-            height={150}
-            alt="No Products Found"
-            className="w-[120px] h-[120px] sm:w-[150px] sm:h-[150px] md:w-[200px] md:h-[200px]"
-          />
-        </div>
-      ) : (
-        <Hits hitComponent={Hit} />
-      )}
-    </div>
-  );
-};
-
-// Custom SearchBox with default value support
-const CustomSearchBox = ({ query }) => {
-  const { refine } = useSearchBox();
+const SearchPanel = () => {
+  const [query, setQuery] = useState("");
+  const [products, setProducts] = useState([]);
+  const { addToWishlist } = useContext(WishlistContext);
 
   useEffect(() => {
-    refine(query);
-  }, [query, refine]);
+    fetch("/api/products")
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setProducts)
+      .catch(() => setProducts([]));
+  }, []);
 
-  return <SearchBox placeholder="Search for products..." />;
-};
-
-const SearchPanel = () => {
-  const [query, setQuery] = useState(""); // Default search value
+  const hits = useMemo(() => (query.trim() ? products.filter((p) => matches(p, query)) : []), [products, query]);
+  const wishlist = (p) => {
+    addToWishlist(p);
+    toast.success("Added to wishlist");
+  };
 
   return (
     <div className="relative w-full space-x-0 bg-white z-50">
       {/* Top Notification Bar */}
       <div className="bg-[#1E381E] text-white text-center py-2 text-sm md:text-base">
-        <Link href="#" className="font-medium">
+        <p className="font-medium">
           Shop At Special Prices |{" "}
-          <Link href="/" className="underline">
+          <Link href="/sale" className="underline">
             Discover Now
           </Link>
-        </Link>
+        </p>
       </div>
 
       {/* Back Button */}
@@ -138,9 +113,19 @@ const SearchPanel = () => {
 
       {/* Search Panel Content */}
       <div className="p-4 pt-6 md:pt-5 sm:p-6 md:p-8 bg-[#faf8f0]">
-        <InstantSearch indexName="Euphoria" searchClient={searchClient}>
-          {/* Custom Search Box with Default Query */}
-          <CustomSearchBox query={query} />
+        <div>
+          <div className="relative max-w-2xl mx-auto">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for products..."
+              aria-label="Search for products"
+              autoFocus
+              className="w-full rounded-full border border-gray-300 bg-white py-2.5 pl-5 pr-12 text-sm focus:outline-none focus:ring-1 focus:ring-[#1E381E]"
+            />
+            <FaSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500" />
+          </div>
 
           {/* Popular Searches */}
           <div className="mt-8 sm:mt-10 md:mt-12">
@@ -165,9 +150,24 @@ const SearchPanel = () => {
             </div>
           </div>
 
-          {/* Search Results (Hits) */}
-          <CustomHits />
-        </InstantSearch>
+          {query.trim() && (
+            <p className="mt-8 text-sm text-gray-600">
+              {hits.length} result{hits.length === 1 ? "" : "s"} for &ldquo;{query}&rdquo;
+            </p>
+          )}
+          {query.trim() && hits.length === 0 ? (
+            <div className="flex items-center justify-center mt-12 sm:mt-16 md:mt-24">
+              <Image src="/images/no-product.png" width={150} height={150} alt="No products found"
+                className="w-[120px] h-[120px] sm:w-[150px] sm:h-[150px] md:w-[200px] md:h-[200px]" />
+            </div>
+          ) : (
+            <div className="flex flex-wrap justify-between gap-2 mt-6">
+              {hits.map((hit) => (
+                <Hit key={hit._id} hit={hit} onWishlist={wishlist} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

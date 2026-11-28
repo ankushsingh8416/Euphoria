@@ -53,7 +53,7 @@ export default function Login() {
         {/* Left Side: Image */}
         <div className="w-full lg:w-1/2 flex items-center justify-center bg-gray-50">
           <img
-            src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741364085/login_yinaxy.webp"
+            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&h=1200&fit=crop&crop=faces,entropy&q=80&auto=format"
             alt="Login Illustration"
             className="object-cover object-top w-full h-52 md:h-64 lg:h-full"
           />

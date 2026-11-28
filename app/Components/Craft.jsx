@@ -1,31 +1,30 @@
-import React from 'react';
+import Image from "next/image";
+import Link from "next/link";
+import BannerCopy from "./BannerCopy";
 
-const Craft = () => {
-    return (
-        <div className=" mx-auto  py-10 pt-0 pb-0 md:pt-10">
-            <h2 className="text-center text-3xl md:text-4xl my-10 font-thin crimson green tracking-wider">CARFTS OF INDIA</h2>
+const photo = "https://images.unsplash.com/photo-1600166898405-da9535204843";
 
-            <div className="flex flex-wrap justify-center gap-6">
-                {/* Video for web */}
-                <video
-                    src="https://res.cloudinary.com/dvucqewfn/video/upload/v1741138984/video_web_pbb8j4.mp4"
-                    autoPlay
-                    muted
-                    loop
-                    className="hidden lg:block w-full lg:w-[100%] lg:h-[650px] object-cover"
-                />
-
-                {/* Video for mobile and smaller screens */}
-                <video
-                    src="https://res.cloudinary.com/dvucqewfn/video/upload/v1741138982/video_mob_subkyg.mp4"
-                    autoPlay
-                    muted
-                    loop
-                    className="block lg:hidden w-full sm:w-[80%] h-[500px] object-cover"
-                />
-            </div>
-        </div>
-    );
-};
+const Craft = () => (
+  <div className="mx-auto py-10 pt-0 pb-0 md:pt-10">
+    <h2 className="text-center text-3xl md:text-4xl my-10 font-thin crimson green tracking-wider">
+      CRAFTS OF INDIA
+    </h2>
+    <Link href="/wedding" className="relative block w-full h-[500px] lg:h-[650px]">
+      <Image
+        src={`${photo}?w=1920&h=1000&fit=crop&q=80&auto=format`}
+        alt="Hand-woven textile with gold zari motifs"
+        fill
+        sizes="100vw"
+        className="object-cover"
+      />
+      <BannerCopy
+        eyebrow="Heritage Craft"
+        title="Woven by Master Artisans"
+        text="Zari, block print and handloom traditions, kept alive in every piece."
+        cta="Discover the Craft"
+      />
+    </Link>
+  </div>
+);
 
 export default Craft;

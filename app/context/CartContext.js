@@ -5,27 +5,22 @@ export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [message, setMessage] = useState([]);
-  const [cart, setCart] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        return JSON.parse(localStorage.getItem("cart")) || [];
-      } catch (error) {
-        console.error("Error parsing cart from localStorage", error);
-        return [];
-      }
-    }
-    return [];
-  });
+  // Start empty on both server and client (avoids a hydration mismatch), then load saved cart.
+  const [cart, setCart] = useState([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("cart", JSON.stringify(cart));
-      } catch (error) {
-        console.error("Error saving cart to localStorage", error);
-      }
+    try {
+      setCart(JSON.parse(localStorage.getItem("cart")) || []);
+    } catch {
+      // corrupt entry: start with an empty cart
     }
-  }, [cart]);
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart, loaded]);
 
   const addToCart = (product) => {
     setCart((prevCart) => {

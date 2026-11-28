@@ -18,7 +18,9 @@ const CartSchema = new mongoose.Schema(
       },
     ],
     totalAmount: { type: Number, required: true }, // Store total amount of the cart
-    paymentStatus: { type: String, default: "completed" }, // Store payment status
+    paymentStatus: { type: String, enum: ["pending", "completed"], default: "pending" },
+    razorpayOrderId: { type: String, unique: true, sparse: true },
+    razorpayPaymentId: String,
   },
   { timestamps: true }
 );

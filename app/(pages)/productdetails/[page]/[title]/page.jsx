@@ -10,7 +10,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Pagination, Navigation, Autoplay } from "swiper/modules";
-import SimilerProduct from "@/app/Components/SimilerProduct";
+import Recommendations, { trackView } from "@/app/Components/Recommendations";
 import Link from "next/link";
 import { CartContext } from "@/app/context/CartContext";
 import { WishlistContext } from "@/app/context/WishlistContext";
@@ -35,6 +35,7 @@ const ProductDetails = () => {
         .get(`/api/products/${id}`)
         .then((response) => {
           setProduct(response.data);
+          trackView(response.data._id);
           setLoading(false);
         })
         .catch((error) => {
@@ -199,11 +200,14 @@ const ProductDetails = () => {
           </div>
         </div>
       )}
-      <SimilerProduct
-        page={product?.page || ""}
-        category={product?.category || ""}
-        id={product?._id || ""}
-      />{" "}
+      {product?._id && (
+        <Recommendations
+          title="You May Also Like"
+          seedIds={[product._id]}
+          useHistory
+          ctaHref={`/${(product.page || "women").toLowerCase()}`}
+        />
+      )}
     </>
   );
 };

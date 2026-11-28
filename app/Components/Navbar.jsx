@@ -58,13 +58,13 @@ export default function Navbar() {
   return (
     <>
       <div className="bg-[#1E381E]  text-white text-center py-2">
-        <Link href="#" className="text-sm font-medium">
+        <p className="text-sm font-medium">
           Use Code:{" "}
-          <Link href="/" className="underline">
+          <Link href="/cart" className="underline">
             royal15
           </Link>{" "}
           for Extra Discount
-        </Link>
+        </p>
       </div>
 
       <header className="shadow-xl z-40 sticky top-0">
@@ -76,7 +76,7 @@ export default function Navbar() {
               <Link href="/">
                 <Image
                   src="/images/euphoria.webp"
-                  alt="Anita Dongre"
+                  alt="Euphoria"
                   width={80}
                   height={64}
                   className="object-cover"
@@ -137,7 +137,7 @@ export default function Navbar() {
 
             <div className=" block md:hidden m-4">
               <Link
-                href={"/wishList"}
+                href={"/wishlist"}
                 className="group inline-flex gap-2 text-[#1E381E] font-medium px-8 py-3 border border-[#1E381E] rounded-md hover:bg-[#1E381E] hover:text-white transition-all duration-300 ease-in-out shadow-sm hover:shadow-md"
               >
                 Wishlist <FiHeart className="transition-transform group-hover:scale-110" />
@@ -149,7 +149,7 @@ export default function Navbar() {
             <Link href="/">
               <Image
                 src="/images/euphoria.webp"
-                alt="Anita Dongre"
+                alt="Euphoria"
                 width={100}
                 height={64}
                 className="object-cover"

@@ -86,13 +86,15 @@ const Celebrate = () => {
                     />
 
                     {/* Hover Image */}
-                    <Image
-                      src={product.images[1]?.hoverImage}
-                      alt={`${product.title} Hover`}
-                      width={500}
-                      height={600}
-                      className="absolute top-0 left-0 w-full h-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    />
+                    {product.images[1]?.hoverImage && (
+                      <Image
+                        src={product.images[1].hoverImage}
+                        alt={`${product.title} Hover`}
+                        width={500}
+                        height={600}
+                        className="absolute top-0 left-0 w-full h-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                      />
+                    )}
                   </div>
                   <div className="mt-4">
                     <h3 className="text-sm font-medium uppercase truncate overflow-hidden whitespace-nowrap relative">

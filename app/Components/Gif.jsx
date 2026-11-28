@@ -31,20 +31,27 @@ const Gif = () => {
           {/* Close Button */}
           <button
             onClick={handleClose}
-            className="absolute opacity-0 top-0 right-0 bg-gray-800 text-white p-2 rounded-full"
+            aria-label="Close"
+            className="absolute z-10 -top-2 -right-2 bg-gray-800 text-white p-1.5 rounded-full"
           >
             <X size={18} />
           </button>
 
           {/* GIF */}
           <Link href={"/sale"}>
-            <Image 
-              src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741142756/gif_bkcasc.webp" 
-              alt="gif" 
-              width={300} 
-              height={200} 
-              className="w-full h-full" 
-            />
+            <div className="relative h-full aspect-[3/2] overflow-hidden rounded-lg shadow-xl">
+              <Image
+                src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=400&fit=crop&crop=faces,entropy&q=80&auto=format"
+                alt="The Sale is on"
+                fill
+                sizes="300px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white text-center">
+                <span className="crimson text-3xl tracking-wider">THE SALE</span>
+                <span className="text-xs tracking-[0.25em] mt-1">SHOP NOW</span>
+              </div>
+            </div>
           </Link>
         </motion.div>
       )}

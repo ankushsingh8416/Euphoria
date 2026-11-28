@@ -1,43 +1,26 @@
 import nodemailer from "nodemailer";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import { randomInt } from "crypto";
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/dbConnect";
+import Otp from "@/models/Otp";
+import { ADMIN_COOKIE } from "@/lib/auth";
 
-// In-memory OTP storage with cleanup
-const otpStore = new Map();
-const JWT_SECRET = process.env.JWT_SECRET || "adminauthsecret";
 const OTP_EXPIRY = 10 * 60 * 1000; // 10 minutes
+const RESEND_COOLDOWN = 60 * 1000;
+const MAX_ATTEMPTS = 5;
+const SESSION_SECONDS = 24 * 60 * 60;
 
-// Configure transporter with better error handling
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER || "ankushsingh8416@gmail.com",
-    pass: process.env.EMAIL_PASS || "qmzc rjqn yrgk tzik",
-  },
-});
+// Only these addresses can ever receive an admin OTP.
+const adminEmails = () =>
+  (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 
-// Verify transporter configuration
-transporter.verify((error, success) => {
-  if (error) {
-    console.error("Email transporter error:", error);
-  } else {
-    console.log("Email server is ready");
-  }
-});
-
-// Function to generate a 6-digit OTP
-const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-// Clean up expired OTPs periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [email, data] of otpStore.entries()) {
-    if (data.expiresAt < now) {
-      otpStore.delete(email);
-    }
-  }
-}, 60000); // Clean up every minute
+const transporter = () =>
+  nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+  });
 
 // Function to send OTP via email
 const sendOTP = async (email) => {
@@ -45,16 +28,31 @@ const sendOTP = async (email) => {
     if (!email || !email.includes("@")) {
       return { success: false, message: "Valid email is required" };
     }
+    // Same answer for unknown emails so the admin list can't be probed.
+    const generic = { success: true, message: "If this email is authorized, an OTP has been sent" };
+    if (!adminEmails().includes(email)) return generic;
 
-    const otp = generateOTP();
-    const expiresAt = Date.now() + OTP_EXPIRY;
+    await dbConnect();
+    const existing = await Otp.findOne({ email });
+    if (existing && Date.now() - existing.sentAt.getTime() < RESEND_COOLDOWN) {
+      return { success: false, message: "Please wait a minute before requesting another OTP." };
+    }
 
-    // Store OTP with expiry
-    otpStore.set(email, { otp, expiresAt });
+    const otp = String(randomInt(100000, 1000000));
+    await Otp.findOneAndUpdate(
+      { email },
+      {
+        codeHash: await bcrypt.hash(otp, 10),
+        attempts: 0,
+        sentAt: new Date(),
+        expiresAt: new Date(Date.now() + OTP_EXPIRY),
+      },
+      { upsert: true }
+    );
 
     // Send email
     const mailOptions = {
-      from: process.env.EMAIL_USER || "ankushsingh8416@gmail.com",
+      from: process.env.EMAIL_USER,
       to: email,
       subject: "Your OTP for Admin Login",
       html: `
@@ -169,103 +167,80 @@ const sendOTP = async (email) => {
       text: `Your OTP for admin login is: ${otp}. This code will expire in 10 minutes.`,
     };
 
-    await transporter.sendMail(mailOptions);
-
-    console.log(`OTP sent to ${email}`);
-    return { success: true, message: "OTP sent successfully" };
+    await transporter().sendMail(mailOptions);
+    return generic;
   } catch (error) {
     console.error("Error sending OTP:", error);
     return { success: false, message: "Failed to send OTP. Please try again." };
   }
 };
 
-// Verify OTP
-const verifyOTP = (email, otp) => {
-  try {
-    if (!email || !otp) {
-      return { success: false, message: "Email and OTP are required" };
-    }
+const verifyOTP = async (email, otp) => {
+  await dbConnect();
+  const stored = await Otp.findOne({ email });
 
-    const stored = otpStore.get(email);
-
-    if (!stored) {
-      return { success: false, message: "No OTP found. Please request a new one." };
-    }
-
-    if (stored.expiresAt < Date.now()) {
-      otpStore.delete(email);
-      return { success: false, message: "OTP expired. Please request a new one." };
-    }
-
-    if (stored.otp !== otp.trim()) {
-      return { success: false, message: "Invalid OTP. Please check and try again." };
-    }
-
-    // OTP is valid, delete it and generate token
-    otpStore.delete(email);
-
-    const token = jwt.sign(
-      {
-        email,
-        isAdmin: true,
-        iat: Math.floor(Date.now() / 1000)
-      },
-      JWT_SECRET,
-      { expiresIn: "24h" }
-    );
-
-    console.log(`OTP verified for ${email}`);
-    return { success: true, message: "OTP verified successfully", token };
-  } catch (error) {
-    console.error("Error verifying OTP:", error);
-    return { success: false, message: "Verification failed. Please try again." };
+  if (!stored || stored.expiresAt.getTime() < Date.now()) {
+    return { success: false, message: "OTP expired or not found. Please request a new one." };
   }
+  if (stored.attempts >= MAX_ATTEMPTS) {
+    await stored.deleteOne();
+    return { success: false, message: "Too many attempts. Please request a new OTP." };
+  }
+  if (!(await bcrypt.compare(String(otp).trim(), stored.codeHash))) {
+    await Otp.updateOne({ _id: stored._id }, { $inc: { attempts: 1 } });
+    return { success: false, message: "Invalid OTP. Please check and try again." };
+  }
+
+  await stored.deleteOne();
+  const token = jwt.sign({ email, isAdmin: true }, process.env.JWT_SECRET, {
+    expiresIn: SESSION_SECONDS,
+  });
+  return { success: true, message: "OTP verified successfully", token };
 };
 
-// API Handler
 export async function POST(req) {
   try {
-    const body = await req.json();
-    const { action, email, otp } = body;
+    const { action, email: rawEmail, otp } = await req.json();
+    const email = String(rawEmail || "").trim().toLowerCase();
 
-    if (!action) {
-      return Response.json(
-        { success: false, message: "Action is required" },
-        { status: 400 }
-      );
+    if (action === "logout") {
+      const res = NextResponse.json({ success: true });
+      res.cookies.delete(ADMIN_COOKIE);
+      return res;
     }
 
     if (action === "send") {
       if (!email) {
-        return Response.json(
-          { success: false, message: "Email is required" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "Email is required" }, { status: 400 });
       }
       const result = await sendOTP(email);
-      return Response.json(result, { status: result.success ? 200 : 400 });
+      return NextResponse.json(result, { status: result.success ? 200 : 400 });
     }
 
     if (action === "verify") {
       if (!email || !otp) {
-        return Response.json(
+        return NextResponse.json(
           { success: false, message: "Email and OTP are required" },
           { status: 400 }
         );
       }
-      const result = verifyOTP(email, otp);
-      return Response.json(result, { status: result.success ? 200 : 400 });
+      const result = await verifyOTP(email, otp);
+      const res = NextResponse.json(result, { status: result.success ? 200 : 400 });
+      if (result.success) {
+        res.cookies.set(ADMIN_COOKIE, result.token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: SESSION_SECONDS,
+        });
+      }
+      return res;
     }
 
-    return Response.json(
-      { success: false, message: "Invalid action" },
-      { status: 400 }
-    );
+    return NextResponse.json({ success: false, message: "Invalid action" }, { status: 400 });
   } catch (error) {
-    console.error("Server error:", error);
-    return Response.json(
-      { success: false, message: "Server error occurred" },
-      { status: 500 }
-    );
+    console.error("OTP route error:", error);
+    return NextResponse.json({ success: false, message: "Server error occurred" }, { status: 500 });
   }
 }

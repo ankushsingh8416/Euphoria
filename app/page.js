@@ -11,6 +11,11 @@ import Mens from "./Components/Mens";
 import Ship from "./Components/Ship";
 import Spotlight from "./Components/Spotlight";
 import ProductList from "./Components/ProductList ";
+import Recommendations from "./Components/Recommendations";
+
+const ForYou = () => (
+  <Recommendations title="Recommended For You" trendingTitle="Trending Now" useHistory ctaHref="/women" ctaLabel="SHOP NOW" />
+);
 
 // Animation Variants
 const fadeUp = {
@@ -26,6 +31,7 @@ export default function Home() {
       {/* Sections with Staggered Animations */}
       {[
         Category,
+        ForYou,
         Mens,
         Craft,
         ProductList,

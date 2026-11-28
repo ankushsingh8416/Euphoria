@@ -3,10 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const categories = [
-  { id: 1, name: 'SAREES', imagePath: 'https://res.cloudinary.com/dvucqewfn/image/upload/v1741139432/cat1_uzqw8p.webp' },
-  { id: 2, name: 'LEHENGA SETS', imagePath: 'https://res.cloudinary.com/dvucqewfn/image/upload/v1741139432/cat2_jhzr4b.jpg' },
-  { id: 3, name: 'KURTA SETS', imagePath: 'https://res.cloudinary.com/dvucqewfn/image/upload/v1741139432/category3_dqfach.webp' },
-  { id: 4, name: 'CO-ORD SETS', imagePath: 'https://res.cloudinary.com/dvucqewfn/image/upload/v1741139432/category4_bjzkbk.avif' },
+  { id: 1, name: 'SAREES', imagePath: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format' },
+  { id: 2, name: 'LEHENGA SETS', imagePath: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format' },
+  { id: 3, name: 'KURTA SETS', imagePath: 'https://images.unsplash.com/photo-1617019114583-affb34d1b3cd?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format' },
+  { id: 4, name: 'CO-ORD SETS', imagePath: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop&crop=faces,entropy&q=80&auto=format' },
 ];
 export default function Category() {
   return (

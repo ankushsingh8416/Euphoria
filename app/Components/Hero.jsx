@@ -11,19 +11,19 @@ import { RiChatSmileAiLine } from "react-icons/ri";
 const Hero = () => {
   const slides = [
     {
-      desktop: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139139/banner-3_jvshvh.jpg",
-      mobile: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139139/banner-3-mobile_q1ywdk.jpg",
-      alt: "Banner1",
+      desktop: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1920&h=800&fit=crop&crop=faces,entropy&q=80&auto=format",
+      mobile: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&h=1100&fit=crop&crop=faces,entropy&q=80&auto=format",
+      alt: "The Bridal Edit",
     },
     {
-      desktop: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139140/banner-4_v8ptco.jpg",
-      mobile: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139140/banner-4-mobile_dfyjcu.jpg",
-      alt: "Banner2",
+      desktop: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1920&h=800&fit=crop&crop=faces,entropy&q=80&auto=format",
+      mobile: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&h=1100&fit=crop&crop=faces,entropy&q=80&auto=format",
+      alt: "New Season Arrivals",
     },
     {
-      desktop: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139142/banner5_apybcj.jpg",
-      mobile: "https://res.cloudinary.com/dvucqewfn/image/upload/v1741139142/banner-5-mobile_xqtnyv.jpg",
-      alt: "Banner3",
+      desktop: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1920&h=800&fit=crop&crop=faces,entropy&q=80&auto=format",
+      mobile: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&h=1100&fit=crop&crop=faces,entropy&q=80&auto=format",
+      alt: "Everyday Essentials",
     },
   ];
 

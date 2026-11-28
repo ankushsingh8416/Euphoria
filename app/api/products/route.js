@@ -1,43 +1,29 @@
-import dbConnect from '@/lib/dbConnect';
-import Product from '@/models/Product';
-import { NextResponse } from 'next/server';
+import dbConnect from "@/lib/dbConnect";
+import Product from "@/models/Product";
+import { isAdmin, unauthorized } from "@/lib/auth";
+import { NextResponse } from "next/server";
 
 export async function POST(req) {
+  if (!isAdmin(req)) return unauthorized();
   try {
-    console.log('Connecting to the database...');
     await dbConnect();
-    console.log('Connected to the database.');
-
-    const body = await req.json();
-
-    const product = new Product(body);
-    const savedProduct = await product.save();
-
-    return NextResponse.json({ message: 'Product created successfully!', product: savedProduct });
+    const product = await Product.create(await req.json());
+    return NextResponse.json({ message: "Product created successfully!", product }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { error: 'Error saving product', details: error.message },
-      { status: 500 }
-    );
+    const status = error.name === "ValidationError" ? 400 : 500;
+    return NextResponse.json({ error: "Error saving product", details: error.message }, { status });
   }
 }
 
-
-export async function GET(req) {
+export async function GET() {
   try {
-    console.log('Connecting to the database...');
     await dbConnect();
-    console.log('Connected to the database.');
-    const products = await Product.find();
-    return NextResponse.json(products);
+    const products = await Product.find().lean();
+    return NextResponse.json(products, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
   } catch (error) {
-    console.error('Error in GET /api/products:', error);
-    return NextResponse.json(
-      { error: 'Error retrieving products', details: error.message },
-      { status: 500 }
-    );
+    console.error("Error in GET /api/products:", error);
+    return NextResponse.json({ error: "Error retrieving products" }, { status: 500 });
   }
 }
-
-
-

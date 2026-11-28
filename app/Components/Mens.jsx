@@ -12,8 +12,8 @@ export default function Mens() {
         {/* Menswear Images */}
         <div className="w-full sm:w-[48%] overflow-hidden shadow-md">
           <Image
-            src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741139960/men1_rpidkn.webp"
-            alt="Menswear 1"
+            src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1000&h=1200&fit=crop&crop=faces,entropy&q=80&auto=format"
+            alt="Navy slim-fit suit"
             layout="responsive"
             width={500}
             height={600}
@@ -23,8 +23,8 @@ export default function Mens() {
         </div>
         <div className="w-full sm:w-[48%] overflow-hidden shadow-md">
           <Image
-            src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741139961/men2_q5p3z4.webp"
-            alt="Menswear 2"
+            src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=1000&h=1200&fit=crop&crop=faces,entropy&q=80&auto=format"
+            alt="Camel unstructured blazer"
             layout="responsive"
             width={500}
             height={600}

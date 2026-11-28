@@ -79,7 +79,6 @@ const AddNew = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [genrating, setGenrating] = useState(false)
   const maxNumber = 2;
-  const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=AIzaSyCvdEBSjT8wGlP9KV-gqD393D7qC4yRlTo"
 
   const onChange = async (imageList) => {
     console.log("Received imageList:", imageList); // Debugging
@@ -214,24 +213,16 @@ const AddNew = () => {
 
     try {
       setGenrating(true);
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: `Write a short 30-40 word expencive description of ${formData.title}, a ${formData.category} clothing product ${formData.category} from clothing, a stylish and trendy product.`
-                },
-              ],
-            },
-          ],
+          prompt: `Write a short 30-40 word luxurious description of ${formData.title}, a ${formData.category} product from our ${formData.page} collection, stylish and trendy.`,
         }),
       });
-
       const data = await response.json();
-      const productDesc = data.candidates[0].content.parts[0].text;
+      if (!response.ok) throw new Error(data.error || "AI request failed");
+      const productDesc = data.text;
       console.log(productDesc);
       animateDescriptionLetterByLetter(productDesc);
     } catch (error) {

@@ -4,7 +4,7 @@ import { getToken } from "next-auth/jwt";
 export async function middleware(req) {
   const session = await getToken({
     req,
-    secret: process.env.NEXTAUTH_SECRET || "ankush@jwtnextauthsecret", // Fallback value for secret
+    secret: process.env.NEXTAUTH_SECRET,
     raw: true,
   });
 

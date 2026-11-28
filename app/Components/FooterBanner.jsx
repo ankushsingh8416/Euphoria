@@ -1,32 +1,27 @@
-import Image from 'next/image'
-import React from 'react'
-import { FaArrowRight } from 'react-icons/fa'
+import Image from "next/image";
+import Link from "next/link";
+import BannerCopy from "./BannerCopy";
 
-const FooterBanner = () => {
-    return (
-        <div className="w-full ship mx-auto py-10 pt-0 pb-0 md:pt-6">
+const photo = "https://images.unsplash.com/photo-1490481651871-ab68de25d43d";
 
-            <div className="relative w-full h-full desktop__img hidden md:block">
-                <Image
-                    src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741142556/mid-banner_nmldqx.webp"
-                    alt="ship"
-                    layout="fill"
-                    objectFit="cover"
-                />
-            </div>
-            <div className="relative w-full  h-full mob__img footer-banner-mob block md:hidden">
-                <Image
-                    src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741142557/mid-banner_mob_pqupak.webp"
-                    alt="ship"
-                    layout="fill"
-                    objectFit="cover"
-                />
-            </div>
+const FooterBanner = () => (
+  <div className="w-full ship mx-auto py-10 pt-0 pb-0 md:pt-6">
+    <Link href="/women" className="relative block w-full h-full">
+      <Image
+        src={`${photo}?w=1920&h=1080&fit=crop&q=80&auto=format`}
+        alt="Curated rail of new-season pieces"
+        fill
+        sizes="100vw"
+        className="object-cover"
+      />
+      <BannerCopy
+        eyebrow="New Season"
+        title="Made to Be Treasured"
+        text="Timeless silhouettes in natural fabrics, crafted to stay with you for years."
+        cta="Explore the Collection"
+      />
+    </Link>
+  </div>
+);
 
-
-
-        </div>
-    )
-}
-
-export default FooterBanner
+export default FooterBanner;

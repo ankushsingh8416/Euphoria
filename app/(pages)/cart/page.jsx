@@ -16,11 +16,12 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Loader from "@/app/Components/Loader";
+import Recommendations from "@/app/Components/Recommendations";
 import { WishlistContext } from "@/app/context/WishlistContext";
 import { CartContext, CartProvider } from "@/app/context/CartContext";
 
 const Page = () => {
-  const { cart, setmessage, removeFromCart, setCart } = useContext(CartContext);
+  const { cart, setMessage, removeFromCart, setCart } = useContext(CartContext);
   const { addToWishlist } = useContext(WishlistContext);
   const [quantities, setQuantities] = useState(cart.map(() => 1));
   const [promoCode, setPromoCode] = useState("");
@@ -71,66 +72,63 @@ const Page = () => {
     document.body.appendChild(script);
   }, []);
 
-  // components/PaymentSuccess.js (or wherever your payment logic is)
+  // The server prices the order from the DB; we only send ids + quantities.
   const handlePayment = async () => {
+    if (!window.Razorpay) {
+      toast.error("Payment service is still loading, please try again.");
+      return;
+    }
     setLoading(true);
+    try {
+      const res = await fetch("/api/razorpay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cart.map((item, index) => ({
+            productId: item._id,
+            quantity: quantities[index],
+          })),
+          promoCode: promoApplied ? promoCode : "",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not start payment");
 
-    // Prepare cart data for storage
-    const cartData = {
-      email: session.user.email,
-      products: cart.map((item, index) => ({
-        productId: item._id,
-        title: item.title,
-        price: item.price,
-        quantity: quantities[index],
-      })),
-      totalAmount: parseFloat(calculateTotalPrice()),
-    };
-
-    // Call Razorpay API
-    const res = await fetch("/api/razorpay", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: calculateTotalPrice() }),
-    });
-
-    const data = await res.json();
-
-    const options = {
-      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_R9imru43nM8kiI",
-      amount: data.amount,
-      currency: "INR",
-      name: "Euphoria",
-      description: "Payment for your order",
-      order_id: data.id,
-      handler: async (response) => {
-        // Store cart data in MongoDB after successful payment
-        const storeCartResponse = await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(cartData),
-        });
-
-        if (storeCartResponse.ok) {
-          toast.success("Payment Successful! Cart data stored.");
-          setCart([]);
-          setmessage("New Order from " + session?.user?.name);
-          router.push("/"); // Redirect to home page
-        } else {
-          toast.error("Failed to store cart data.");
-        }
-
-        setLoading(false);
-      },
-      theme: { color: "#1E381E" },
-      prefill: {
-        name: session?.user?.name,
-        email: session?.user?.email,
-      },
-    };
-
-    new window.Razorpay(options).open();
-    setLoading(false);
+      const rzp = new window.Razorpay({
+        key: data.key,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Euphoria",
+        description: "Payment for your order",
+        order_id: data.id,
+        handler: async (response) => {
+          const verify = await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response),
+          });
+          if (verify.ok) {
+            toast.success("Payment successful! Your order is confirmed.");
+            setCart([]);
+            setMessage("New Order from " + session?.user?.name);
+            router.push("/");
+          } else {
+            toast.error("We couldn't verify your payment. Please contact support.");
+          }
+        },
+        theme: { color: "#1E381E" },
+        prefill: {
+          name: session?.user?.name,
+          email: session?.user?.email,
+        },
+      });
+      rzp.on("payment.failed", () => toast.error("Payment failed. Please try again."));
+      rzp.open();
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -648,6 +646,16 @@ const Page = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto mt-8">
+        <Recommendations
+          title={cart.length ? "Complete Your Look" : "Recommended For You"}
+          trendingTitle="Trending Now"
+          seedIds={cart.map((p) => p._id)}
+          excludeIds={cart.map((p) => p._id)}
+          useHistory
+        />
       </div>
 
       {/* Custom CSS for animation */}

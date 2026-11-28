@@ -50,6 +50,22 @@ Users can **update their profile picture, email, name, and password** seamlessly
 ### 📥 Easy Product Upload for Admins
 Admins can **add new products with images, descriptions, and categories** in a simple and intuitive interface.
 
+### 🧠 Dynamic Product Recommendations
+"You May Also Like" on product pages, "Complete Your Look" in the cart and "Recommended For You" on the home page.
+`/api/recommendations` blends **content similarity** (category, collection, brand, colour, price) with the shopper's
+**recently viewed** items, **frequently-bought-together** signals from paid orders and overall **popularity**.
+With no history it falls back to **Trending Now**. Scoring lives in `lib/recommend.js`.
+
+## ⚙️ Setup
+```bash
+cp .env.example .env     # fill in every value
+npm install
+npm run seed             # optional: adds a 51-product demo catalog with Unsplash photos (never overwrites)
+npm test                 # recommender + payment logic tests
+npm run dev
+```
+Admin login (`/cpanel/login`) only sends OTPs to addresses listed in `ADMIN_EMAILS`.
+
 ## 🛠️ Tech Stack
 Euphoria is built with modern web technologies:
 - **Frontend:** Next.js, Tailwind CSS, ShadCN

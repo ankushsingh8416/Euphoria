@@ -1,54 +1,26 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { BiLogOut } from "react-icons/bi";
 
 const Support = () => {
   const [message, setMessage] = useState("");
-  const [faqData, setFaqData] = useState([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const res = await fetch("./eupohirachats.json");
-      const data = await res.json();
-      setFaqData(data);
-    };
-    fetchData();
-  }, []);
-
-
-  console.log(faqData);
 
   async function fetchGeminiResponse() {
     try {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyAYlTH8lCyOVOVjZNuXeKT5Ex7XH6KpgrA",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text: message,
-                  },
-                ],
-              },
-            ],
-          }),
-        }
-      );
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: message }),
+      });
 
       console.log("HTTP Status Code:", response.status);
 
       const data = await response.json();
 
       if (response.ok) {
-        console.log("Gemini says:", data?.candidates?.[0]?.content?.parts?.[0]?.text);
+        console.log("Gemini says:", data.text);
       } else {
-        console.error("Error:", data.error?.message);
+        console.error("Error:", data.error);
       }
     } catch (error) {
       console.error("Fetch error:", error);

@@ -1,55 +1,36 @@
 import dbConnect from "@/lib/dbConnect";
 import Product from "@/models/Product";
+import { isAdmin, unauthorized } from "@/lib/auth";
+import { isValidObjectId } from "mongoose";
 import { NextResponse } from "next/server";
 
+const notFound = () => NextResponse.json({ error: "Product not found" }, { status: 404 });
+
 export async function GET(req, { params }) {
+  const { id } = await params;
+  if (!isValidObjectId(id)) return notFound();
   try {
-    console.log("Connecting to the database...");
     await dbConnect();
-    console.log("Connected to the database.");
-
-    const {  id } = params;
-
-    // Fetch a specific product by ID
-    const product = await Product.findById(id);
-    if (!product) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(product);
+    const product = await Product.findById(id).lean();
+    return product ? NextResponse.json(product) : notFound();
   } catch (error) {
     console.error("Error in GET /api/products/[id]:", error);
-    return NextResponse.json(
-      { error: "Error retrieving product", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error retrieving product" }, { status: 500 });
   }
 }
 
 export async function DELETE(req, { params }) {
+  if (!isAdmin(req)) return unauthorized();
+  const { id } = await params;
+  if (!isValidObjectId(id)) return notFound();
   try {
-    console.log("Connecting to the database...");
     await dbConnect();
-    console.log("Connected to the database.");
-
-    const { id } = params;
-
-    // Delete the product by ID
-    const deletedProduct = await Product.findByIdAndDelete(id);
-
-    if (!deletedProduct) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(
-      { message: "Product deleted successfully", product: deletedProduct },
-      { status: 200 }
-    );
+    const product = await Product.findByIdAndDelete(id);
+    return product
+      ? NextResponse.json({ message: "Product deleted successfully", product })
+      : notFound();
   } catch (error) {
     console.error("Error in DELETE /api/products/[id]:", error);
-    return NextResponse.json(
-      { error: "Error deleting product", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error deleting product" }, { status: 500 });
   }
 }

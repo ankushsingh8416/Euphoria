@@ -55,7 +55,7 @@ export default function SignUp() {
         {/* Left Side: Image */}
         <div className="w-full lg:w-1/2 flex items-center justify-center bg-gray-50">
           <img
-            src="https://res.cloudinary.com/dvucqewfn/image/upload/v1741364086/modal_mc4pst.png"
+            src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=1000&h=1200&fit=crop&crop=faces,entropy&q=80&auto=format"
             alt="Signup Illustration"
             className="object-cover object-top w-full h-52 md:h-64 lg:h-full"
           />

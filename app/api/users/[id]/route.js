@@ -1,96 +1,69 @@
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
+import { getUser, isAdmin, unauthorized } from "@/lib/auth";
+import { isValidObjectId } from "mongoose";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
+const notFound = () => NextResponse.json({ error: "User not found" }, { status: 404 });
+const isSelf = async (req, id) => (await getUser(req))?.id === id;
+
 export async function GET(req, { params }) {
+  const { id } = await params;
+  if (!isAdmin(req) && !(await isSelf(req, id))) return unauthorized();
+  if (!isValidObjectId(id)) return notFound();
   try {
-    console.log("Connecting to the database...");
     await dbConnect();
-    console.log("Connected to the database.");
-
-    const { id } = params;
-
-    // Fetch a specific user by ID
-    const user = await User.findById(id);
-    if (!user) {
-      return NextResponse.json({ error: "user not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(user);
+    const user = await User.findById(id).select("-password").lean();
+    return user ? NextResponse.json(user) : notFound();
   } catch (error) {
     console.error("Error in GET /api/users/[id]:", error);
-    return NextResponse.json(
-      { error: "Error retrieving user", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error retrieving user" }, { status: 500 });
   }
 }
 
 export async function PUT(req, { params }) {
+  const { id } = await params;
+  if (!(await isSelf(req, id))) return unauthorized();
   try {
     await dbConnect();
-    const { id } = params;
     const { fullName, email, password, profileImage } = await req.json();
-
-    console.log("Received profileImage:", profileImage); 
-
     const updateData = { name: fullName, email, profileImage };
 
-    // If password is provided, hash it before updating
     if (password) {
-      const salt = await bcrypt.genSalt(10);
-      updateData.password = await bcrypt.hash(password, salt);
+      if (String(password).length < 8) {
+        return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+      }
+      updateData.password = await bcrypt.hash(password, 10);
     }
 
-    const updatedUser = await User.findByIdAndUpdate(id, updateData, {
+    const user = await User.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,
     }).select("-password");
 
-    if (!updatedUser) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({
-      message: "Profile updated successfully",
-      user: updatedUser,
-    });
+    return user
+      ? NextResponse.json({ message: "Profile updated successfully", user })
+      : notFound();
   } catch (error) {
-    console.error("Error in PUT /api/users/:id:", error);
-    return NextResponse.json(
-      { error: "Error updating profile", details: error.message },
-      { status: 500 }
-    );
+    if (error.code === 11000) {
+      return NextResponse.json({ error: "Email already in use" }, { status: 409 });
+    }
+    console.error("Error in PUT /api/users/[id]:", error);
+    return NextResponse.json({ error: "Error updating profile" }, { status: 500 });
   }
 }
-
 
 export async function DELETE(req, { params }) {
+  if (!isAdmin(req)) return unauthorized();
+  const { id } = await params;
+  if (!isValidObjectId(id)) return notFound();
   try {
-    console.log("Connecting to the database...");
     await dbConnect();
-    console.log("Connected to the database.");
-
-    const { id } = params;
-
-    // Delete the user by ID
-    const deletedUser = await User.findByIdAndDelete(id);
-
-    if (!deletedUser) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({
-      message: "User deleted successfully",
-      user: deletedUser,
-    });
+    const user = await User.findByIdAndDelete(id).select("-password");
+    return user ? NextResponse.json({ message: "User deleted successfully", user }) : notFound();
   } catch (error) {
     console.error("Error in DELETE /api/users/[id]:", error);
-    return NextResponse.json(
-      { error: "Error deleting user", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error deleting user" }, { status: 500 });
   }
 }
-

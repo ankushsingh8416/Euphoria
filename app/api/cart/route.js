@@ -1,55 +1,51 @@
 import Cart from "@/models/Cart";
-import User from "@/models/User";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
+import { getUser, isAdmin, unauthorized } from "@/lib/auth";
+import { isValidSignature } from "@/lib/payments";
 
+// Confirms a payment: only a valid Razorpay signature marks the order paid.
 export async function POST(req) {
+  const user = await getUser(req);
+  if (!user?.id) return unauthorized();
+
   try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
+    if (
+      !isValidSignature(
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+        process.env.RAZORPAY_KEY_SECRET
+      )
+    ) {
+      return NextResponse.json({ error: "Payment verification failed" }, { status: 400 });
+    }
+
     await dbConnect();
-    const { email, products, totalAmount } = await req.json();
-
-    // Find or create the user
-    const user = await User.findOneAndUpdate(
-      { email },
-      { email },
-      { new: true, upsert: true }
+    const cart = await Cart.findOneAndUpdate(
+      { razorpayOrderId: String(razorpay_order_id), user: user.id },
+      { paymentStatus: "completed", razorpayPaymentId: String(razorpay_payment_id) },
+      { new: true }
     );
+    if (!cart) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
-    // Create a new cart document
-    const cart = new Cart({
-      user: user._id,
-      email,
-      products,
-      totalAmount,
-    });
-
-    await cart.save();
-
-    return NextResponse.json(
-      { message: "Cart data stored successfully", cart },
-      { status: 201 }
-    );
+    return NextResponse.json({ message: "Payment verified", cart }, { status: 201 });
   } catch (error) {
-    console.error("Error storing cart data:", error);
-    return NextResponse.json(
-      { error: "Failed to store cart data" },
-      { status: 500 }
-    );
+    console.error("Error confirming order:", error);
+    return NextResponse.json({ error: "Failed to confirm order" }, { status: 500 });
   }
 }
 
-export async function GET() {
+export async function GET(req) {
+  if (!isAdmin(req)) return unauthorized();
   try {
     await dbConnect();
-
-    const carts = await Cart.find(); 
-
+    // Legacy orders have no "pending" state; abandoned checkouts stay hidden.
+    const carts = await Cart.find({ paymentStatus: { $ne: "pending" } }).sort({ createdAt: -1 }).lean();
     return NextResponse.json(carts);
   } catch (error) {
     console.error("Error in GET /api/cart:", error);
-    return NextResponse.json(
-      { error: "Error retrieving carts", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error retrieving orders" }, { status: 500 });
   }
 }
