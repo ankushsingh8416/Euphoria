@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { isAdmin, unauthorized } from "@/lib/auth";
 
 export async function GET(req) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!(await isAdmin(req))) return unauthorized();
   try {
     const { data } = await axios.get("https://api.razorpay.com/v1/payments", {
       auth: {

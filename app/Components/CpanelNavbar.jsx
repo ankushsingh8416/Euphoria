@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, useRef } from "react";
-import jwt from "jsonwebtoken";
+import { decodeJwt } from "jose";
 import { useRouter } from "next/navigation";
 import { FiSearch, FiBell, FiLogOut, FiUser, FiSettings, FiMenu, FiChevronDown, FiPackage } from "react-icons/fi";
 import { HiOutlineUserCircle } from "react-icons/hi";
@@ -17,7 +17,7 @@ const CpanelNavbar = () => {
   useEffect(() => {
     if (authToken) {
       try {
-        const decoded = jwt.decode(authToken);
+        const decoded = decodeJwt(authToken);
         if (decoded?.email) {
           setUserEmail(decoded.email);
         }

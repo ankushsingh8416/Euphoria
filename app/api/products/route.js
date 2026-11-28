@@ -4,7 +4,7 @@ import { isAdmin, unauthorized } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!(await isAdmin(req))) return unauthorized();
   try {
     await dbConnect();
     const product = await Product.create(await req.json());

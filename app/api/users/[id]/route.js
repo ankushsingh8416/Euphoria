@@ -10,7 +10,7 @@ const isSelf = async (req, id) => (await getUser(req))?.id === id;
 
 export async function GET(req, { params }) {
   const { id } = await params;
-  if (!isAdmin(req) && !(await isSelf(req, id))) return unauthorized();
+  if (!(await isAdmin(req)) && !(await isSelf(req, id))) return unauthorized();
   if (!isValidObjectId(id)) return notFound();
   try {
     await dbConnect();
@@ -55,7 +55,7 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!(await isAdmin(req))) return unauthorized();
   const { id } = await params;
   if (!isValidObjectId(id)) return notFound();
   try {

@@ -38,7 +38,7 @@ export async function POST(req) {
 }
 
 export async function GET(req) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!(await isAdmin(req))) return unauthorized();
   try {
     await dbConnect();
     // Legacy orders have no "pending" state; abandoned checkouts stay hidden.

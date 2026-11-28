@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import jwt from "jsonwebtoken";
+import { decodeJwt } from "jose";
 import { useRouter } from "next/navigation";
 
 export const AuthContext = createContext();
@@ -16,7 +16,8 @@ export const AuthProvider = ({ children }) => {
       const storedToken = localStorage.getItem("authToken");
       if (storedToken) {
         setAuthToken(storedToken);
-        const decodedToken = jwt.decode(storedToken);
+        let decodedToken = null;
+        try { decodedToken = decodeJwt(storedToken); } catch {}
 
         if (window.location.pathname === "/cpanel/login" && decodedToken?.isAdmin) {
           router.push("/cpanel/dashboard");

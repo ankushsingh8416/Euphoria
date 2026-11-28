@@ -20,7 +20,7 @@ export async function GET(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
-  if (!isAdmin(req)) return unauthorized();
+  if (!(await isAdmin(req))) return unauthorized();
   const { id } = await params;
   if (!isValidObjectId(id)) return notFound();
   try {

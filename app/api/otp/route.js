@@ -1,11 +1,10 @@
 import nodemailer from "nodemailer";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { randomInt } from "crypto";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Otp from "@/models/Otp";
-import { ADMIN_COOKIE } from "@/lib/auth";
+import { ADMIN_COOKIE, signAdminToken } from "@/lib/auth";
 
 const OTP_EXPIRY = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN = 60 * 1000;
@@ -192,9 +191,7 @@ const verifyOTP = async (email, otp) => {
   }
 
   await stored.deleteOne();
-  const token = jwt.sign({ email, isAdmin: true }, process.env.JWT_SECRET, {
-    expiresIn: SESSION_SECONDS,
-  });
+  const token = await signAdminToken(email, SESSION_SECONDS);
   return { success: true, message: "OTP verified successfully", token };
 };
 
